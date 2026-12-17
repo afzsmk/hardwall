@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111215">
 <title>Хардволл · BAUTRADE</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2.1">
 </head>
 <body>
 <header>
@@ -35,12 +35,12 @@
 <div class="over top configOnly"><h2>Конструкция панели</h2><div id="tools" class="row"></div></div>
 <div class="over bottom configOnly"><label for="gap">Разнести слои</label><input id="gap" type="range" min="0" max="100" value="70"><button id="layers" class="outline"><i data-icon="eye"></i>Слои</button></div>
 <div class="over top siteOnly"><div class="seg" id="locations"></div><div class="row" id="viewTools"></div></div>
-<div class="over bottom siteOnly"><button class="link" id="tour"></button><output id="pick"></output></div>
+<div class="over bottom siteOnly"><button class="link" id="tour"></button><div id="angles" class="row"></div></div><output id="pick"></output>
 <div id="fallback" hidden>Облегчённый режим</div>
 </section>
 <aside id="controls"><button id="fold" aria-label="Свернуть или раскрыть настройки"></button><div id="settings"></div></aside>
 <section id="process" hidden>
-<div class="cinema"><video playsinline muted id="machine" preload="none" src="media/process.mp4"></video><div class="player"><button id="play" class="icon" aria-label="Воспроизведение"></button><input id="scrub" aria-label="Позиция фрагмента" type="range" min="0" max="1000"><button class="icon" id="repeat" title="Повтор" aria-label="Повтор"></button></div></div>
+<div class="cinema"><video playsinline muted id="machine" preload="none"></video><span id="buffer" hidden>Загрузка видео…</span><div class="player"><button id="play" class="icon" aria-label="Воспроизведение"></button><input id="scrub" aria-label="Позиция фрагмента" type="range" min="0" max="1000"><button class="icon" id="repeat" title="Повтор" aria-label="Повтор"></button></div></div>
 <article id="explain"></article><div id="timeline"></div>
 </section>
 </main>
@@ -49,5 +49,5 @@
 <input type="file" id="upload" accept=".json,application/json" hidden>
 <div id="print"></div>
 <script src="lib/three.js"></script><script src="lib/maps.js"></script><script src="lib/garden.js"></script>
-<script src="scene.js"></script><script src="production.js"></script><script src="app.js"></script>
+<script src="lib/plaza.js"></script><script src="scene.js?v=2.1"></script><script src="production.js?v=2.1"></script><script src="app.js?v=2.1"></script>
 </body></html>

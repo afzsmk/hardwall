@@ -34,14 +34,14 @@ $('#tools').innerHTML=tools([['rotate','Автовращение'],...basicTools
 $('#viewTools').innerHTML=tools(basicTools);
 const poses={
   home:{yaw:-.69,pitch:.407,zoom:1},config:{yaw:-.49,pitch:.32,zoom:1},
-  tunnel:{yaw:.45,pitch:.08,zoom:1,travel:0},facade:{yaw:.65,pitch:-.135,zoom:1}
+  tunnel:{yaw:.45,pitch:.08,zoom:1,travel:0},metro:{yaw:.62,pitch:-.12,zoom:1},facade:{yaw:.63,pitch:-.12,zoom:1}
 };
 const finish=(i,matte=false)=>({color:palette[i][2],matte});
 function newSite(type){
-  return {type,zone:0,scope:'zone',vertical:false,brightness:79,paint:{},zones:[finish(0),finish(type==='tunnel'?6:7),finish(3,true)]};
+  return {type,zone:0,scope:'zone',vertical:false,layout:[false,type==='facade',false],brightness:79,paint:{},zones:[finish(0),finish(6),finish(3,true)]};
 }
 function initial(){
-  const sites={tunnel:newSite('tunnel'),facade:newSite('facade')};
+  const sites={tunnel:newSite('tunnel'),metro:newSite('metro'),facade:newSite('facade')};
   return {page:'home',panel:{length:3100,width:1200,face:1,mm:8,core:'ХЦП',back:.35,...finish(0),gap:70,engineer:false,real:false,visible:Array(7).fill(true)},
     sites,site:sites.tunnel,views:structuredClone(poses)};
 }
@@ -65,13 +65,17 @@ function frame(t){
     dirty();
   }
   last=t;
-  viewer.draw(state,selected);
+  viewer.draw(state,selected,auto||pointers.size>0);
 }
 function setAuto(value){
+  if(value&&state.page==='site'&&!isTunnel()&&(pose().preset==='face'||pose().preset==='entry')){
+    state.views[poseKey()]={...poses[poseKey()]};controls();
+  }
   auto=value;
   $('#spin').style.color=auto?'var(--amber)':'';
   $('[data-tool=rotate]').style.color=auto?'var(--amber)':'';
   $('#tour').innerHTML=icon(auto?'pause':'play')+(auto?'Остановить':isTunnel()?'Проехать по тоннелю':'Облететь здание');
+  $('#tour').setAttribute('aria-label',$('#tour').textContent);
   dirty();
 }
 new ResizeObserver(dirty).observe($('#view'));
@@ -91,13 +95,14 @@ function go(page){
   if(!['home','config','site','process'].includes(page))page='home';
   $('#nav').classList.remove('open');
   $('#modal').close();
+  $('#notice').textContent='';
   $('#machine').pause();
   selected=null;
   state.page=page;
   document.body.className=page;
   history.replaceState(null,'','#'+page);
   $('#controls').classList.remove('folded');
-  $('#controls').scrollTop=0;
+  $('#settings .options')?.scrollTo(0,0);
   $('#process').hidden=page!=='process';
   for(const btn of $$('nav button'))btn.classList.toggle('active',btn.dataset.page===page);
   setAuto(false);
@@ -122,7 +127,7 @@ function controls(){
   const {panel:p,site:s}=state;
   $('#gap').value=p.gap;fillRange($('#gap'));
   const root=$('#settings');
-  const top=$('#controls').scrollTop;
+  const top=root.querySelector('.options')?.scrollTop||0;
   if(state.page==='config'){
     root.innerHTML='<h2>Параметры</h2>'+segments('tab',[0,1,2],tab,['Размеры','Материалы','Эмаль'],'tabs')+
       field('<div class="between"><b>Размер, мм</b><div class="row"><input aria-label="Длина, мм" type="number" id="length" min="1200" max="3100" value="'+p.length+'"> × <input aria-label="Ширина, мм" type="number" id="width" min="600" max="1200" value="'+p.width+'"></div></div><small>1200–3100 × 600–1200 мм</small>',0)+
@@ -132,35 +137,42 @@ function controls(){
       field(colors(p),2)+'<button class="primary" data-page="site">На объекте '+icon('right')+'</button>';
   }else if(state.page==='site'){
     const tunnel=s.type==='tunnel';
-    $('#locations').innerHTML=segments('type',['tunnel','facade'],s.type,['Тоннель','Фасад']);
+    $('#locations').innerHTML=segments('type',['tunnel','metro','facade'],s.type,['Тоннель','Метро','Комплекс']);
+    $('#angles').innerHTML=segments('camera',['general','entry','face'],pose().preset||'general',tunnel?['Общий','Проезд','Стена']:['Общий','Вход','Облицовка']);
     $('#locations').className='';
     $('#locations').firstChild.style.backgroundColor='#141519e0';
-    const zones=['Основное поле',tunnel?'Акцентная полоса':'Межэтажный пояс','Цоколь'];
+    const zones=s.type==='facade'?['Галерея','Зрительный зал','Цоколь']:['Основное поле',tunnel?'Акцентная полоса':'Портал и полоса','Цоколь'];
     const zoneButtons=zones.map((name,i)=>'<button class="zone '+(s.zone===i?'active':'')+'" data-key="zone" data-value="'+i+'"><i style="--color:'+s.zones[i].color+'"></i>'+name+'</button>').join('');
     const value=s.scope!=='zone'&&selected&&s.paint[selected.id]||s.zones[selected?.zone??s.zone];
-    root.innerHTML='<h2>Облицовка</h2>'+segments('scope',['zone','row','one'],s.scope,['Зона',tunnel?'Ряд':'Этаж','Панель'])+
-      field(s.scope==='zone'?zoneButtons:'<b>'+(selected?zones[selected.zone]:'Выберите '+(s.scope==='row'?(tunnel?'ряд':'этаж'):'панель')+' на модели')+'</b><small>Коснитесь облицовки, затем выберите отделку.</small>')+
+    root.innerHTML='<h2>'+({tunnel:'Тоннель',metro:'Вестибюль метро',facade:'Общественный комплекс'})[s.type]+'</h2>'+segments('scope',['zone','row','one'],s.scope,['Зона','Ряд','Панель'])+
+      field(s.scope==='zone'?zoneButtons:'<b>'+(selected?zones[selected.zone]:'Выберите '+(s.scope==='row'?'ряд':'панель')+' на модели')+'</b><small>Коснитесь облицовки, затем выберите отделку.</small>')+
       field(colors(value))+
-      field('<div class="between"><label for="light">Освещение</label>'+icon('sun')+'</div><input id="light" type="range" min="5" max="100" value="'+s.brightness+'">'+segments('vertical',[false,true],s.vertical,['Горизонтально','Вертикально']))+
+      field('<div class="between"><label for="light">Освещение</label>'+icon('sun')+'</div><input id="light" type="range" min="5" max="100" value="'+s.brightness+'">'+'<small>Ориентация · '+zones[s.zone].toLowerCase()+'</small>'+segments('vertical',[false,true],s.layout[s.zone],['Горизонтально','Вертикально']))+
       '<button class="primary" data-tool="save">'+icon('camera')+'Сохранить вид</button>';
     fillRange($('#light'));
     $('#pick').textContent=selected?[format(Math.round(selected.w*1000)),format(Math.round(selected.h*1000))].join(' × ')+' мм'+(selected.cut?' · добор':''):'';
   }
-  $('#controls').scrollTop=top;
+  if(state.page==='site'||state.page==='config'){
+    const options=document.createElement('div');
+    options.className='options';
+    while(root.children.length>1)options.append(root.firstElementChild);
+    root.prepend(options);options.scrollTop=top;
+  }
   dirty();
 }
+const zoneOf=id=>id.startsWith('base')?2:/^(accent|band|hall|portal|return)/.test(id)?1:0;
 function applyFinish(key,value){
   const s=state.site;
   if(state.page==='config'){
     state.panel[key]=value;
     for(const site of Object.values(state.sites)){
       site.zones[0][key]=value;
-      for(const [id,item] of Object.entries(site.paint))if(/^(low|high|floor)/.test(id))item[key]=value;
+      for(const [id,item] of Object.entries(site.paint))if(zoneOf(id)===0)item[key]=value;
     }
   }else if(s.scope==='zone'){
     s.zones[s.zone][key]=value;
     for(const id of Object.keys(s.paint)){
-      const zone=id.startsWith('base')?2:/^(accent|band)/.test(id)?1:0;
+      const zone=zoneOf(id);
       if(zone===s.zone)delete s.paint[id];
     }
   }else if(selected){
@@ -170,7 +182,7 @@ function applyFinish(key,value){
     else {
       for(const obj of viewer.tiles){
         const t=obj.userData;
-        const matching=isTunnel()?t.key===selected.key&&t.id.split('_')[3]===id.split('_')[3]:t.key.slice(-1)===selected.key.slice(-1);
+        const matching=t.key===selected.key&&t.id.split('_')[3]===id.split('_')[3];
         if(matching)change(t.id,t.zone);
       }
     }
@@ -178,14 +190,24 @@ function applyFinish(key,value){
 }
 function choice(key,v){
   const p=state.panel,s=state.site;
-  if(key==='tab')tab=+v;
+  if(key==='camera'){
+    reset();
+    pose().preset=v;
+    if(v!=='general'){
+      const entry=v==='entry';
+      if(isTunnel())Object.assign(pose(),entry?{yaw:0,pitch:.055,travel:4}:{yaw:1.28,pitch:.092,zoom:1.27});
+      else Object.assign(pose(),{yaw:entry?.19:.54,zoom:entry?(s.type==='metro'?1.87:2.55):2.35});
+    }
+  }else if(key==='tab')tab=+v;
   else if(key==='type'){state.site=state.sites[v];selected=null;setAuto(false)}
   else if(key==='zone'){s.zone=+v;selected=null}
   else if(key==='scope'){s.scope=v;selected=null}
   else if(key==='vertical'){
-    if(s.vertical!==(v==='true')){
-      if(Object.keys(s.paint).length)notify('Сетка изменилась. Сохранены цвета зон.');
-      s.vertical=v==='true';selected=null;s.paint={};
+    if(s.layout[s.zone]!==(v==='true')){
+      const changes=Object.keys(s.paint).filter(id=>zoneOf(id)===s.zone);
+      if(changes.length)notify('Перестроена сетка выбранной зоны. Сохранён цвет зоны.');
+      for(const id of changes)delete s.paint[id];
+      s.layout[s.zone]=v==='true';selected=null;
     }
   }
   else if(key==='color'||key==='matte')applyFinish(key,key==='matte'?v==='true':v);
@@ -214,14 +236,22 @@ document.addEventListener('input',e=>{
   if(el.id==='gap')state.panel.gap=+el.value;
   dirty();
 });
-function reset(){setAuto(false);state.views[poseKey()]={...poses[poseKey()]};dirty()}
+function reset(){
+  setAuto(false);state.views[poseKey()]={...poses[poseKey()]};
+  if(state.page==='site')controls();dirty()
+}
 function zoom(f){
   const view=pose();
-  view.zoom=clamp(view.zoom*f,.55,isTunnel()?1.85:state.page==='site'?1.66:4);
+  if(state.page==='site'&&view.zoom*f<1.12&&view.preset&&view.preset!=='general'&&!isTunnel()){reset();return}
+  view.zoom=clamp(view.zoom*f,.55,isTunnel()?1.85:state.page==='site'?3.2:4);
   dirty();
 }
 function rotate(dx,dy){
   const view=pose();
+  if(state.page==='site'&&!isTunnel()&&(view.preset==='face'||view.preset==='entry')){
+    view.x=clamp((view.x||0)-dx/model.clientWidth,-1,1);
+    view.y=clamp((view.y||0)+dy/model.clientHeight,-1,1);dirty();return;
+  }
   view.yaw+=dx*.008;
   const lim=state.page==='site'?.55:1.55;
   view.pitch=clamp(view.pitch+dy*.006,-lim,lim);
@@ -246,12 +276,12 @@ model.onpointermove=e=>{
     prevDist=d;return;
   }
   const dx=e.clientX-prev.x,dy=e.clientY-prev.y;
-  if((e.shiftKey||e.buttons===2)&&state.page!=='site'){
+  if((e.shiftKey||e.buttons===2)&&!isTunnel()){
     pose().x=(pose().x||0)+dx/model.clientWidth;pose().y=(pose().y||0)+dy/model.clientHeight;dirty();
   }else rotate(-dx,dy);
 };
 model.onpointerup=e=>{
-  pointers.delete(e.pointerId);
+  pointers.delete(e.pointerId);dirty();
   if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<6){
     const info=viewer.hit(e.clientX,e.clientY);
     if(state.page==='site'&&info?.id){
@@ -260,7 +290,7 @@ model.onpointerup=e=>{
   }
   down=null;
 };
-model.onpointercancel=e=>{pointers.delete(e.pointerId);down=null};
+model.onpointercancel=e=>{pointers.delete(e.pointerId);down=null;dirty()};
 model.oncontextmenu=e=>e.preventDefault();
 model.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0012))};
 model.onkeydown=e=>{
@@ -295,7 +325,7 @@ function layerDialog(highlight=-1){
   openDialog('<h2>Слои панели</h2>'+segments('engineer',[false,true],p.engineer,['Основные','Подробно'])+
     '<div>'+rows+'</div><small>Показаны '+p.visible.filter(Boolean).length+' из 7 слоёв. Скрытие влияет только на просмотр.</small>'+
     '<div class="row"><button id="all" class="outline">Вернуть все</button><button class="outline" id="assemble">Собрать панель</button></div>'+
-    '<div class="seg"><button id="scale" class="'+(p.real?'active':'')+'">Тонкий торец</button><button id="big" class="'+(!p.real?'active':'')+'">Увеличенный</button></div><small>Толщина покрытий и клея показана условно.</small>'+
+    '<div class="seg"><button id="scale" class="'+(p.real?'active':'')+'">Тонкий торец</button><button id="big" class="'+(!p.real?'active':'')+'">Увеличенный</button></div><small>Тыльный лист покрыт полиэстером. К клею обращена серая сторона, наружу — белая RAL 9003. Толщина покрытий и клея условная.</small>'+
     '<div class="row">'+['Лицо','Торец','Тыл','Изометрия'].map((name,i)=>'<button data-angle="'+i+'" class="outline">'+name+'</button>').join('')+'</div><button id="done" class="primary">К модели</button>','layerPanel');
   const getIds=i=>groups.find(ids=>ids[0]===+i);
   for(const btn of $$('[data-key=engineer]'))btn.onclick=e=>{
@@ -350,7 +380,7 @@ function report(p){
   const rows=[
     ['Формат',p.length+' × '+p.width+' мм'],['Площадь',format(p.width*p.length/1e6)+' м²'],
     ['Сталь',format(p.face)+' мм + грунт и эмаль'],['Сердечник',p.core+' '+p.mm+' мм'],
-    ['Обратная сторона','Оцинковка '+format(p.back)+' мм'],['Связующее','Два слоя PUR'],
+    ['Обратная сторона','Оцинковка '+format(p.back)+' мм'],['Полиэстер','Серый к клею · белый RAL 9003 снаружи'],['Связующее','Два слоя PUR'],
     ['Эмаль',color[0]+' · '+color[1]],['Поверхность',p.matte?'Матовая':'Глянцевая'],
     ['Плита и два листа',format(p.face+p.back+p.mm)+' мм']
   ];
@@ -390,15 +420,21 @@ function readProject(raw){
     !p.visible.every(x=>typeof x==='boolean')||!p.visible.some(Boolean)||
     typeof p.real!=='boolean'||typeof p.engineer!=='boolean')throw Error();
   fresh.panel=p;
-  for(const name of ['tunnel','facade']){
+  for(const name of ['tunnel','metro','facade']){
+    if(name==='metro'&&!value.sites.metro){fresh.sites.metro.zones[0]={color:p.color,matte:p.matte};continue}
     const s=value.sites[name];
     if(s.type!==name||!dim(s.zone,0,2)||!['one','zone','row'].includes(s.scope)||
       !dim(s.brightness,5,100)||typeof s.vertical!=='boolean'||
       !Array.isArray(s.zones)||s.zones.length!==3||!s.zones.every(validFinish)||
       !Object.entries(s.paint).every(([k,v])=>/^[a-z0-9]+_[0-3]_\d+_\d+$/.test(k)&&validFinish(v)))throw Error();
+    if(!s.layout){
+      s.layout=[s.vertical,s.vertical,s.vertical];
+      if(name==='facade')s.paint={};
+    }
+    if(!Array.isArray(s.layout)||s.layout.length!==3||!s.layout.every(b=>typeof b==='boolean'))throw Error();
     fresh.sites[name]=s;
   }
-  fresh.site=fresh.sites[value.location==='facade'?'facade':'tunnel'];
+  fresh.site=fresh.sites[['facade','metro'].includes(value.location)?value.location:'tunnel'];
   return fresh;
 }
 $('#upload').onchange=async e=>{
@@ -417,7 +453,7 @@ $('#full').onclick=async()=>{
   }catch{notify('Для полного экрана откройте страницу в отдельном окне браузера')}
 };
 $('#burger').onclick=()=>$('#nav').classList.toggle('open');
-$('#fold').onclick=()=>{$('#controls').scrollTop=0;$('#controls').classList.toggle('folded')};
+$('#fold').onclick=()=>{$('#settings .options')?.scrollTo(0,0);$('#controls').classList.toggle('folded')};
 $('#spin').onclick=$('#tour').onclick=()=>setAuto(!auto);
 document.onclick=e=>{
   const btn=e.target.closest('button');

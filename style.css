@@ -69,7 +69,7 @@ video{width:100%;display:block}#machine{height:100%;object-fit:cover}
 #timeline button:before,#timeline button:after{content:'';position:absolute;top:8px;left:0;right:0;height:1px;background:#686a6d}
 #timeline button:after{top:2px;width:11px;height:11px;border:1px solid #aaa;border-radius:50%;left:calc(50% - 6px)}
 #timeline .active{color:var(--amber)}#timeline .active:after{background:var(--amber);border-color:var(--amber)}
-article{display:flex;flex-direction:column;gap:1.1em}article p{font-size:1.06em;color:#e4e6eb}article .diagram{width:100%;height:18vh;min-height:90px;color:#f6f7fa}article .link{margin-top:auto;justify-content:flex-start}
+article{display:flex;flex-direction:column;gap:clamp(10px,1.55vh,20px)}article p{font-size:1.06em;color:#e4e6eb}article .diagram{width:100%;height:18vh;min-height:90px;color:#f6f7fa}article .link{margin-top:auto;justify-content:flex-start}
 em{color:var(--amber);font-size:.89em;letter-spacing:.055em;font-style:normal;text-transform:uppercase}
 small,.small{color:var(--grey);font-size:.86em;line-height:1.38}
 dialog{background:#17191d;color:white;padding:2em;border:1px solid #555;width:min(520px,94vw);max-height:91dvh;overflow:auto}
@@ -122,3 +122,70 @@ article .seg{font-size:.86em}
 @media(min-width:1000px){.layerPanel{margin-right:2vw;width:min(435px,40vw);padding:1.55em}.layerPanel::backdrop{background:#0002;backdrop-filter:none}}
 @media(min-width:1000px) and (max-height:820px){.layerPanel .layer{padding:.17em 0}.layerPanel #content{gap:.65em}}
 @media print{body{display:block;height:auto;overflow:visible;background:white;color:#111}body>*{display:none!important}#print{display:block!important;padding:2em}#print img{width:100%}#print small{color:#444}dialog::backdrop{display:none}}
+
+#buffer{position:absolute;top:1em;left:1em;background:#111317dc;padding:.65em 1em;color:white;border-radius:4px}
+#settings .seg,article .seg,#content .seg{background:#0e1013;border:1px solid #ffffff16;border-radius:6px;gap:3px;padding:3px}
+.seg button+button{border:0}
+#settings .seg button,article .seg button,#content .seg button{border-radius:4px;color:#c3c6cd;font-weight:500}
+#settings .seg .active,article .seg .active,#content .seg .active{color:#ffd08c;background:#33363b;box-shadow:inset 0 0 0 1px #ffffff18}
+.seg button:hover:not(.active){background:#ffffff0b}
+.primary{border-radius:5px;background:#ffc16a}
+.swatches button,.zone i{border-radius:4px;border-color:#ffffff20}
+.outline,.field input[type=number]{border-color:#ffffff40;border-radius:4px}
+#settings .field{border-color:#ffffff21}
+#settings h2{font-size:1.65em;letter-spacing:-.02em}
+@media(min-width:1000px){.layerPanel small{font-size:.77em}}
+
+#locations .seg,.site .top .row{border:1px solid #ffffff36;box-shadow:0 3px 20px #0001;background:#101319db;border-radius:7px;overflow:hidden;padding:3px}
+#locations .seg button{border-radius:4px;padding:.54em .96em}
+.site .top{top:2.6%;align-items:flex-start}
+.site .top .row .icon{height:2.15em}
+.site #settings h2{font-size:clamp(20px,1.52vw,34px);line-height:1.13}
+@media(max-width:1120px){.siteOnly #locations .seg button{padding:.49em .65em}.site .top .icon{width:2em}}
+@media(max-width:630px){.site .top{left:12px;right:12px}.siteOnly #locations .seg button{padding:.52em .52em;font-size:.88em}.site .top .icon{width:1.72em;height:1.8em}.site .top .row{padding:1px}.site .top .row .icon{height:1.95em}.site .top{flex-wrap:wrap}}
+@media(max-width:374px){.site .top .row{margin-left:auto}.siteOnly #locations .seg button{font-size:.8em;padding:.6em .38em}}
+
+#pick{position:absolute;z-index:1;pointer-events:none;right:var(--pad);bottom:calc(4% + 3.2em);background:#101319d9;padding:.44em .74em;border-radius:4px;color:#ffcc81}
+#pick:empty,body:not(.site) #pick{display:none}
+#angles .seg{border:1px solid #ffffff36;background:#101319db;border-radius:7px;overflow:hidden;padding:3px}
+#angles .seg button{border-radius:4px;white-space:nowrap;font-size:.88em;padding:.6em 1em}
+@media(max-width:1120px){#angles .seg button{padding:.52em .6em}}
+@media(max-width:680px){.site .bottom{left:12px;right:12px;bottom:2.5%}#tour{font-size:0;gap:0}#tour i{font-size:18px}#tour svg{width:32px;height:32px}#angles .seg button{font-size:.84em}}
+
+.drawing{background:linear-gradient(115deg,#20252c,#1b1e22);border:1px solid #ffffff14;border-radius:6px;position:relative;display:block;width:100%;margin:0;padding:4px;cursor:zoom-in}
+.drawing svg.diagram{display:block;width:100%;height:auto;max-height:17vh;min-height:96px}
+.drawing>i{position:absolute;right:5px;bottom:5px;font-size:.81em;color:#bec6d1}
+.drawingDialog{width:min(94vw,800px)}
+.drawingDialog .drawing{cursor:pointer}
+.drawingDialog .drawing svg.diagram{height:auto;max-height:49vh;min-height:0}
+.drawingDialog .drawing i{display:none}
+
+@media (min-width:1000px) and (max-height:800px){#explain{padding:1.3em}#explain h2{font-size:1.65em}#explain .drawing .diagram{max-height:16vh}}
+
+/* Keep the actions outside the scrolling portion of the inspector. */
+.site #controls,.config #controls{overflow:hidden;display:flex;flex-direction:column}
+#fold{flex:none}
+#settings{flex:1;min-height:0;overflow:hidden}
+#settings .options{flex:1;min-height:0;display:flex;flex-direction:column;gap:inherit;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#555 transparent;padding:2px 6px;margin:0 -6px}
+#settings .options>*{flex:none}
+#settings .primary{flex:none}
+@media (orientation:landscape), (min-width:1101px){
+ #settings{font-size:clamp(14px,min(1.14vw,1.96dvh),21px);gap:clamp(8px,1.42dvh,26px);padding:clamp(12px,2.1dvh,38px) clamp(18px,2vw,38px)}
+ #settings .field{gap:clamp(5px,.85dvh,12px)}
+ #settings .field+.field{padding-top:clamp(6px,1.1dvh,18px)}
+ .site #settings h2{font-size:1.55em}
+ .site .swatches button{max-height:7dvh;width:100%;aspect-ratio:1.55}
+}
+@media (orientation:landscape) and (max-height:735px){
+ .site .swatches{grid-template-columns:repeat(8,1fr);gap:.45em}
+ .site .swatches button{aspect-ratio:1}
+ #settings{gap:7px;padding-block:10px}
+ #settings .field{gap:4px}
+ #settings .field+.field{padding-top:5px}
+ #settings .seg button{min-height:1.9em;padding-block:.28em}
+ #settings .primary{min-height:2.6em;padding-block:.45em}
+}
+@media (max-width:1100px) and (orientation:portrait){
+ #controls.folded #settings{display:none}
+ #settings{padding-bottom:max(.7em,env(safe-area-inset-bottom))}
+}
