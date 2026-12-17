@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111215">
+<title>Хардволл · BAUTRADE</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<button id="brand" data-page="home" aria-label="BAUTRADE · Обзор">
+<svg viewBox="0 0 142 22" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
+<defs><path id="letter" d="M0 21 5 2Q5.3 1 6.6 1h3Q11 1 11.3 2L16 21h-4.3l-1-4.4H5.3L4.2 21zm6-8h4L8 4.5Z"/></defs>
+<path d="M0 2Q0 1 2 1H8Q14 1 14 6Q14 9.5 11 10.5Q14.6 11.4 14.6 15.4Q14.6 21 8 21H1Q0 21 0 20ZM4.3 4.4v4.8h3Q10 9.2 10 6.7T7 4.4ZM4.3 12.5v5h3Q10.4 17.5 10.4 15T7.3 12.5Z"/>
+<use href="#letter" x="16"/><path d="M34 1h4.4v13q0 3.6 3.5 3.6t3.5-3.6V1h4.4v13q0 7.3-7.9 7.3T34 14ZM52 1h15v3.8h-5.3V21h-4.4V4.8H52ZM70 1h7Q85 1 85 7.6q0 4.1-3.8 5.6L86 21h-5l-4.1-7h-2.6v7H70Zm4.3 3.6v6h3q3.4 0 3.4-3t-3.4-3Z"/>
+<use href="#letter" x="87"/><path d="M105 1h6Q121 1 121 10v2q0 9-10 9h-6Zm4.3 3.7v12.6h2Q116.6 17.3 116.6 12v-2q0-5.3-5.3-5.3ZM138 1v3.7h-7q-2.3 0-2.3 2.3v2h9v3.7h-9v2.5q0 2.1 2.3 2.1h7V21h-8q-5.7 0-5.7-5.5V6.6Q124.3 1 130 1Z"/>
+</svg></button>
+<nav id="nav">
+<button data-page="home">Обзор</button><button data-page="config">Конструктор</button><button data-page="site">На объекте</button><button data-page="process">Производство</button>
+</nav>
+<div class="row"><button id="project" class="icon" title="Мой проект" aria-label="Мой проект"></button><button id="full" class="icon" title="Во весь экран" aria-label="Во весь экран"></button><button class="icon" id="burger" aria-label="Меню"></button></div>
+</header>
+<main>
+<section id="view">
+<canvas id="model" tabindex="0" aria-label="Интерактивная модель. Стрелки для поворота, плюс и минус для масштаба, Home для сброса."></canvas>
+<div id="hero" class="homeOnly">
+<h1>ХАРДВОЛЛ</h1>
+<p>Металлокерамические панели<br>для тоннелей и фасадов</p>
+<button data-page="config" class="primary">Настроить панель <i data-icon="right"></i></button>
+<button id="film" class="link"><i data-icon="play"></i>Смотреть фильм</button>
+</div>
+<button id="spin" class="homeOnly link"><i data-icon="rotate"></i> Вращать</button>
+<div class="homeOnly specs" id="specs"></div>
+<div class="over top configOnly"><h2>Конструкция панели</h2><div id="tools" class="row"></div></div>
+<div class="over bottom configOnly"><label for="gap">Разнести слои</label><input id="gap" type="range" min="0" max="100" value="70"><button id="layers" class="outline"><i data-icon="eye"></i>Слои</button></div>
+<div class="over top siteOnly"><div class="seg" id="locations"></div><div class="row" id="viewTools"></div></div>
+<div class="over bottom siteOnly"><button class="link" id="tour"></button><output id="pick"></output></div>
+<div id="fallback" hidden>Облегчённый режим</div>
+</section>
+<aside id="controls"><button id="fold" aria-label="Свернуть или раскрыть настройки"></button><div id="settings"></div></aside>
+<section id="process" hidden>
+<div class="cinema"><video playsinline muted id="machine" preload="none" src="media/process.mp4"></video><div class="player"><button id="play" class="icon" aria-label="Воспроизведение"></button><input id="scrub" aria-label="Позиция фрагмента" type="range" min="0" max="1000"><button class="icon" id="repeat" title="Повтор" aria-label="Повтор"></button></div></div>
+<article id="explain"></article><div id="timeline"></div>
+</section>
+</main>
+<dialog id="modal"><button class="icon" id="close" aria-label="Закрыть"></button><div id="content"></div></dialog>
+<div id="notice" role="status"></div>
+<input type="file" id="upload" accept=".json,application/json" hidden>
+<div id="print"></div>
+<script src="lib/three.js"></script><script src="lib/maps.js"></script><script src="lib/garden.js"></script>
+<script src="scene.js"></script><script src="production.js"></script><script src="app.js"></script>
+</body></html>
